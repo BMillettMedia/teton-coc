@@ -1,6 +1,6 @@
 import requests
 
-BASE = "http://127.0.0.1:8000"
+BASE = "http://127.0.0.1:5501"
 DATA_ENDPOINT = f"{BASE}/data/all"
 
 def test_data_all_returns_businesses():
