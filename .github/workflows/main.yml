@@ -52,7 +52,7 @@ jobs:
       - name: Start Django
         run: |
           cd directorydata_service
-          python manage.py runserver 127.0.0.1:5501 --noreload &
+          python manage.py runserver 127.0.0.1:8000 --noreload &
 
       - name: Wait for readiness
         run: |
