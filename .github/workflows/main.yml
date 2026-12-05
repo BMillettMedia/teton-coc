@@ -1,3 +1,5 @@
+
+
 # Simple workflow for deploying static content to GitHub Pages
 name: Simple CI/CD Pipeline for CSE 270
 
@@ -25,6 +27,19 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
+    - name: Wait for readiness
+  run: |
+    for i in $(seq 1 30); do
+      status=$(curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:8000/data/all || true)
+      if [ "$status" = "200" ]; then
+        break
+      fi
+      sleep 1
+    done
+    if [ "$status" != "200" ]; then
+      exit 1
+    fi
+    
     - name: Checkout the latest code
       uses: actions/checkout@v4.1.2
     - name: Set up Python 3.12
@@ -49,10 +64,15 @@ jobs:
         directory: .
         port: 5501
         index-files: |
-          ["index.html", "index.htm"]           
-    - name: Run tests
+          ["index.html", "index.htm"]  
+          - name: Run tests
+  env:
+    ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
+  run: pytest -q tests          
+    - name: Start Django
       run: |
-        pytest
+        cd directorydata_service
+        python manage.py runserver --noreload &
 
   analyze:
     needs: build
